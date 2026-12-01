@@ -64,7 +64,7 @@ export class Registro {
         validators: [
           Validators.required,
           Validators.email,
-          Validators.pattern(/^[^@]+@upc\.edu\.pe$/),
+          Validators.pattern(/^[^@]+@upc\.edu\.pe$/i),
         ],
       }),
       contrasena: new FormControl('', {
@@ -113,9 +113,16 @@ export class Registro {
     }
 
     this.errorRegistro.set('');
-    this.form.markAllAsTouched();
 
-    const valores = this.form.getRawValue();
+const correoNormalizado = this.form.controls.correo.value
+  .trim()
+  .toLowerCase();
+
+this.form.controls.correo.setValue(correoNormalizado);
+
+this.form.markAllAsTouched();
+
+const valores = this.form.getRawValue();
 
     if (this.form.invalid || valores.rol === null) {
       return;
