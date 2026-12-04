@@ -7,7 +7,7 @@ import {
 } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import {
   FormControl,
   FormGroup,
@@ -51,6 +51,7 @@ import {
     MatInputModule,
     MatSelectModule,
     MatTabsModule,
+    RouterLink,
   ],
   templateUrl: './mi-perfil-tutor.html',
   styleUrls: ['../../perfiles.css', './mi-perfil-tutor.css'],

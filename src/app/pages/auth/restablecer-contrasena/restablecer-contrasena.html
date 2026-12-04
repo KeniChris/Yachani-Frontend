@@ -7,7 +7,8 @@
     (previsualizacion && estado === 'confirmacion')
   ) {
     <p class="confirmation" role="status">
-      Contraseña actualizada correctamente. Ya puedes volver a iniciar sesión.
+      Contraseña actualizada correctamente.
+      {{ flujo.correoPerfil ? 'Puedes volver a tu perfil.' : 'Ya puedes volver a iniciar sesión.' }}
     </p>
   } @else {
     <p class="description">
@@ -19,7 +20,7 @@
         <p>{{ errorGuardado() }}</p>
 
         @if (solicitarNuevoCodigo()) {
-          <a routerLink="/auth/recuperar-contrasena">
+          <a routerLink="/auth/recuperar-contrasena" [queryParams]="flujo.parametros">
             Solicitar un nuevo código
           </a>
         }
@@ -145,8 +146,8 @@
     </form>
   }
 
-  <a class="back" routerLink="/auth/iniciar-sesion">
-    ← Volver a iniciar sesión
+  <a class="back" [routerLink]="flujo.rutaVolver">
+    ← {{ flujo.textoVolver }}
   </a>
 
   @if (previsualizacion) {

@@ -98,6 +98,16 @@ html {
   );
 }
 
+.danger-outline {
+  @include mat.button-overrides(
+    (
+      outlined-label-text-color: var(--color-error),
+      outlined-outline-color: var(--color-error),
+      outlined-state-layer-color: var(--color-error),
+    )
+  );
+}
+
 /* Contexto de acceso y navegación; los controles heredan los mismos tokens Material. */
 app-app-layout .main-navigation {
   @include mat.list-overrides(

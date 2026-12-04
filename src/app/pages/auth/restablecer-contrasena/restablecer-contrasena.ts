@@ -26,6 +26,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { ErrorStateMatcher } from '@angular/material/core';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
+import { obtenerFlujoContrasena } from '../flujo-contrasena';
 
 @Component({
   selector: 'app-restablecer-contrasena',
@@ -61,6 +62,7 @@ export class RestablecerContrasena implements OnInit, OnChanges {
   readonly guardado = signal(false);
   readonly errorGuardado = signal('');
   readonly solicitarNuevoCodigo = signal(false);
+  readonly flujo = obtenerFlujoContrasena();
 
   readonly form = new FormGroup(
     {
@@ -121,8 +123,8 @@ export class RestablecerContrasena implements OnInit, OnChanges {
           : '';
     }
 
-    if (!this.correo || !/^[0-9]{6}$/.test(this.codigo)) {
-      void this.router.navigateByUrl('/auth/recuperar-contrasena');
+    if (!this.datosVerificacionValidos()) {
+      this.volverASolicitarCodigo();
     }
   }
 
@@ -149,8 +151,8 @@ export class RestablecerContrasena implements OnInit, OnChanges {
       return;
     }
 
-    if (!this.correo || !/^[0-9]{6}$/.test(this.codigo)) {
-      void this.router.navigateByUrl('/auth/recuperar-contrasena');
+    if (!this.datosVerificacionValidos()) {
+      this.volverASolicitarCodigo();
       return;
     }
 
@@ -202,5 +204,19 @@ export class RestablecerContrasena implements OnInit, OnChanges {
           );
         },
       });
+  }
+
+  private datosVerificacionValidos(): boolean {
+    return (
+      !!this.correo &&
+      /^[0-9]{6}$/.test(this.codigo) &&
+      (!this.flujo.correoPerfil || this.correo === this.flujo.correoPerfil)
+    );
+  }
+
+  private volverASolicitarCodigo(): void {
+    void this.router.navigate(['/auth/recuperar-contrasena'], {
+      queryParams: this.flujo.parametros,
+    });
   }
 }

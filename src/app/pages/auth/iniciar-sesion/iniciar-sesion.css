@@ -124,9 +124,16 @@ mat-form-field {
   margin-bottom: 18px;
   --mdc-outlined-text-field-container-shape: var(--radius-control);
   --mdc-outlined-text-field-outline-color: rgba(216, 180, 254, 0.22);
-  --mdc-outlined-text-field-input-text-placeholder-color: #998da3;
+  --mat-form-field-outlined-input-text-placeholder-color: color-mix(
+    in srgb,
+    var(--color-dark-muted) 82%,
+    var(--color-dark-surface)
+  );
   border-radius: var(--radius-control);
   background: #3a2349;
+}
+input::placeholder {
+  font-style: italic;
 }
 mat-error {
   font: var(--font-help);

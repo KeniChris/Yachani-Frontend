@@ -1,6 +1,16 @@
-<header class="page-heading">
-  <h1>Mi perfil</h1>
-  <p>Mantén tu información clara y actualizada.</p>
+<header class="page-heading profile-heading">
+  <div>
+    <h1>Mi perfil</h1>
+    <p>Mantén tu información clara y actualizada.</p>
+  </div>
+  <a
+    mat-stroked-button
+    class="danger-outline"
+    routerLink="/auth/recuperar-contrasena"
+    [queryParams]="{ origen: 'perfil' }"
+  >
+    Cambiar contraseña
+  </a>
 </header>
 
 @if (cargando()) {
