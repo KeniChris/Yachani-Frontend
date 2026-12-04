@@ -565,15 +565,99 @@ test('Sesiones: muestra tres sesiones y permite editar repetidamente sin perder 
   }
   s.fallarCancelarSesion = 1;
   const segunda = page.locator('article.session').filter({ has: page.getByRole('heading', { name: 'Sesión 2', exact: true }) });
-  await segunda.getByRole('button', { name: 'Cancelar', exact: true }).click();
+  const cancelar = segunda.getByRole('button', { name: 'Cancelar sesión', exact: true });
+  await cancelar.click();
   const dialog = page.getByRole('dialog');
   await ver(dialog);
+  await dialog.getByRole('button', { name: 'Conservar sesión', exact: true }).click();
+  await dialog.waitFor({ state: 'hidden' });
+  assert.equal(s.sesiones.filter((item) => item.estado === 'PROGRAMADA').length, 3);
+  await cancelar.click();
   await dialog.getByRole('button', { name: 'Cancelar sesión', exact: true }).click();
   await ver(dialog.getByRole('alert'));
   assert.equal(s.sesiones.filter((item) => item.estado === 'PROGRAMADA').length, 3);
   await dialog.getByRole('button', { name: 'Cancelar sesión', exact: true }).click();
   await dialog.waitFor({ state: 'hidden' });
   await esperar(async () => await page.locator('article.session').count() === 2);
+});
+
+test('Perfil del tutor: cambia la contraseña con código y regresa con la sesión activa', { timeout: 60000 }, async (t) => {
+  const { s, page } = await sesion(t);
+  const correo = s.usuario.correo;
+  const codigo = '123456';
+  const clave = 'NuevaClaveDePrueba123';
+  await login(page, s);
+  const tokenActivo = () =>
+    page.evaluate(() => JSON.parse(sessionStorage.getItem('yachani.sesion') ?? '{}').accessToken);
+  const tokenAlIngresar = await tokenActivo();
+  assert.ok(tokenAlIngresar);
+
+  await ir(page, '/perfiles');
+  await page.getByRole('link', { name: 'Cambiar contraseña', exact: true }).click();
+  await ver(page.getByRole('heading', { name: 'Cambiar contraseña', exact: true }));
+  const campoCorreo = page.getByLabel('Correo institucional', { exact: true });
+  assert.equal(await campoCorreo.inputValue(), correo);
+  assert.equal(await campoCorreo.isEditable(), false);
+
+  await page.getByRole('button', { name: 'Enviar código', exact: true }).click();
+  await ver(page.getByRole('heading', { name: 'Revisa tu correo', exact: true }));
+  assert.deepEqual(cuerpo(s, '/auth/recuperar-contrasena', 'POST'), { correo });
+  assert.equal(new URL(page.url()).searchParams.has('correo'), false);
+
+  for (const [indice, digito] of [...codigo].entries()) {
+    await page.getByRole('textbox', { name: 'Dígito ' + (indice + 1), exact: true }).fill(digito);
+  }
+  await page.getByRole('button', { name: 'Verificar código', exact: true }).click();
+  await ver(page.getByRole('heading', { name: 'Crea una nueva contraseña', exact: true }));
+  assert.deepEqual(cuerpo(s, '/auth/verificar-codigo', 'POST'), { correo, codigo });
+
+  await page.getByLabel('Nueva contraseña', { exact: true }).fill(clave);
+  await page.getByLabel('Confirmar contraseña', { exact: true }).fill(clave);
+  await page.getByRole('button', { name: 'Guardar contraseña', exact: true }).click();
+  await ver(page.getByText('Contraseña actualizada correctamente. Puedes volver a tu perfil.'));
+  assert.deepEqual(cuerpo(s, '/auth/restablecer-contrasena', 'POST'), {
+    correo,
+    codigo,
+    nuevaContrasena: clave,
+    confirmarContrasena: clave,
+  });
+
+  await page.getByRole('link', { name: /Volver a mi perfil/ }).click();
+  await page.waitForURL('**/perfiles');
+  await ver(page.getByRole('heading', { name: 'Mi perfil', exact: true }));
+  assert.equal(await tokenActivo(), tokenAlIngresar);
+});
+
+test('Acceso móvil: diferencia el ejemplo del login y enlaza al cambio de contraseña del estudiante', { timeout: 60000 }, async (t) => {
+  const { s, page } = await sesion(t, { estudiante: true }, { width: 375, height: 812 });
+  await ir(page, '/auth/iniciar-sesion');
+  const campo = page.getByLabel('Correo institucional', { exact: true });
+  await ver(campo);
+  assert.equal(await campo.inputValue(), '');
+  assert.match(await campo.getAttribute('placeholder'), /^Ej\.: /);
+  const ejemplo = await campo.evaluate((input) => ({
+    estilo: getComputedStyle(input, '::placeholder').fontStyle,
+    color: getComputedStyle(input, '::placeholder').color,
+    colorIngresado: getComputedStyle(input).color,
+  }));
+  assert.equal(ejemplo.estilo, 'italic');
+  assert.notEqual(ejemplo.color, ejemplo.colorIngresado);
+
+  await page.getByRole('link', { name: '¿Olvidaste tu contraseña?', exact: true }).click();
+  await ver(page.getByRole('heading', { name: '¿Olvidaste tu contraseña?', exact: true }));
+  const correoRecuperacion = page.getByLabel('Correo institucional', { exact: true });
+  assert.equal(await correoRecuperacion.isEditable(), true);
+  assert.equal(await correoRecuperacion.inputValue(), '');
+  await ver(page.getByRole('link', { name: /Volver a iniciar sesión/ }));
+
+  await login(page, s);
+  await ir(page, '/perfiles');
+  await page.getByRole('link', { name: 'Cambiar contraseña', exact: true }).click();
+  await ver(page.getByRole('heading', { name: 'Cambiar contraseña', exact: true }));
+  assert.equal(await correoRecuperacion.inputValue(), s.usuario.correo);
+  assert.equal(await correoRecuperacion.isEditable(), false);
+  await page.getByRole('link', { name: /Volver a mi perfil/ }).click();
+  await page.waitForURL('**/perfiles');
 });
 
 test('Integrantes: tutor y dos estudiantes muestran 2 de 2 cupos y ningún espacio negativo', { timeout: 60000 }, async (t) => {
