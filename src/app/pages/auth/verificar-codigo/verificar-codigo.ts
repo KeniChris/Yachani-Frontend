@@ -25,6 +25,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
+import { obtenerFlujoContrasena } from '../flujo-contrasena';
 
 @Component({
   selector: 'app-verificar-codigo',
@@ -62,6 +63,7 @@ export class VerificarCodigo implements OnInit, OnChanges {
   readonly reenviando = signal(false);
   readonly errorCodigo = signal('');
   readonly mensajeReenvio = signal('');
+  readonly flujo = obtenerFlujoContrasena();
 
   readonly indices = [0, 1, 2, 3, 4, 5];
 
@@ -85,14 +87,12 @@ export class VerificarCodigo implements OnInit, OnChanges {
       return;
     }
 
-    this.destinatario = (
-      this.route.snapshot.queryParamMap.get('correo') ?? ''
-    )
-      .trim()
-      .toLowerCase();
+    this.destinatario =
+      this.flujo.correoPerfil ||
+      (this.route.snapshot.queryParamMap.get('correo') ?? '').trim().toLowerCase();
 
     if (!this.destinatario) {
-      void this.router.navigateByUrl('/auth/recuperar-contrasena');
+      this.volverASolicitarCodigo();
     }
   }
 
@@ -172,6 +172,12 @@ export class VerificarCodigo implements OnInit, OnChanges {
     input?.select();
   }
 
+  private volverASolicitarCodigo(): void {
+    void this.router.navigate(['/auth/recuperar-contrasena'], {
+      queryParams: this.flujo.parametros,
+    });
+  }
+
   verificar(): void {
     if (
       this.previsualizacion ||
@@ -190,7 +196,7 @@ export class VerificarCodigo implements OnInit, OnChanges {
     }
 
     if (!this.destinatario) {
-      void this.router.navigateByUrl('/auth/recuperar-contrasena');
+      this.volverASolicitarCodigo();
       return;
     }
 
@@ -216,6 +222,7 @@ export class VerificarCodigo implements OnInit, OnChanges {
           void this.router.navigate(
             ['/auth/restablecer-contrasena'],
             {
+              queryParams: this.flujo.parametros,
               state: { correo, codigo },
             },
           );
@@ -242,7 +249,7 @@ export class VerificarCodigo implements OnInit, OnChanges {
     }
 
     if (!this.destinatario) {
-      void this.router.navigateByUrl('/auth/recuperar-contrasena');
+      this.volverASolicitarCodigo();
       return;
     }
 

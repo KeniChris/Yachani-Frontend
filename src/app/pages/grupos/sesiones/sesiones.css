@@ -32,7 +32,7 @@ mat-icon {
 }
 .session-actions {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
   gap: var(--space-3);
 }
 .reminder .muted {
@@ -63,6 +63,9 @@ mat-icon {
 .detail {
   max-width: 45rem;
 }
+.detail .actions {
+  flex-wrap: wrap;
+}
 .detail dt {
   margin-top: var(--space-3);
   font: var(--font-help);
@@ -70,9 +73,6 @@ mat-icon {
 }
 .detail dd {
   font: var(--font-body);
-}
-.text-action {
-  align-self: flex-start;
 }
 .dialog-heading button {
   flex: none;
@@ -96,8 +96,7 @@ mat-icon {
     align-items: stretch;
   }
   .page-heading a,
-  .empty-state a,
-  .text-action {
+  .empty-state a {
     width: 100%;
   }
   .empty-state h2 {

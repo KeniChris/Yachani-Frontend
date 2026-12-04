@@ -1,9 +1,13 @@
 <section class="card" aria-labelledby="recovery-title">
-  <p class="eyebrow">Recuperación de cuenta</p>
-  <h1 id="recovery-title">¿Olvidaste tu contraseña?</h1>
+  <p class="eyebrow">{{ flujo.correoPerfil ? 'Seguridad de la cuenta' : 'Recuperación de cuenta' }}</p>
+  <h1 id="recovery-title">{{ flujo.correoPerfil ? 'Cambiar contraseña' : '¿Olvidaste tu contraseña?' }}</h1>
 
   <p class="description">
-    Ingresa tu correo institucional y te enviaremos un código de verificación.
+    {{
+      flujo.correoPerfil
+        ? 'Te enviaremos un código de verificación a tu correo institucional.'
+        : 'Ingresa tu correo institucional y te enviaremos un código de verificación.'
+    }}
   </p>
 
   @if (errorEnvio()) {
@@ -26,6 +30,7 @@
         formControlName="correo"
         placeholder="u20xxxxxx@upc.edu.pe"
         [errorStateMatcher]="errorMatcher"
+        [readonly]="!!flujo.correoPerfil"
         required
       />
 
@@ -61,8 +66,8 @@
     </button>
   </form>
 
-  <a class="back" routerLink="/auth/iniciar-sesion">
-    ← Volver a iniciar sesión
+  <a class="back" [routerLink]="flujo.rutaVolver">
+    ← {{ flujo.textoVolver }}
   </a>
 
   @if (previsualizacion) {

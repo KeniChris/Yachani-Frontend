@@ -35,29 +35,37 @@
           <span class="member-copy"
             ><strong>{{ tutor.nombreCompleto }}</strong><small>{{ grupo()?.tipoCreador === 'TUTOR' || grupo()?.tipoGrupo === 'TUTOR' ? 'Tutor' : 'Estudiante' }} · Creador del grupo</small></span
           >
-          @if (grupo()?.tipoCreador === 'TUTOR' || grupo()?.tipoGrupo === 'TUTOR') {
-  <mat-icon
-    fontSet="material-symbols-rounded"
-    class="chevron"
-    aria-hidden="true"
-  >
-    chevron_right
-  </mat-icon>
-} @else if (tutor.idUsuario !== usuarioSesion()?.idUsuario) {
-  <a
-    mat-icon-button
-    routerLink="/perfiles/otro-estudiante"
-    [queryParams]="{ idEstudiante: tutor.idUsuario }"
-    [attr.aria-label]="'Ver el perfil de ' + tutor.nombreCompleto"
-  >
-    <mat-icon
-      fontSet="material-symbols-rounded"
-      aria-hidden="true"
-    >
-      chevron_right
-    </mat-icon>
-  </a>
-}
+          @if (tutor.idUsuario !== usuarioSesion()?.idUsuario) {
+            @if (grupo()?.tipoCreador === 'TUTOR' || grupo()?.tipoGrupo === 'TUTOR') {
+              <a
+                mat-icon-button
+                routerLink="/perfiles/otro-tutor"
+                [queryParams]="{ idTutor: tutor.idUsuario }"
+                [attr.aria-label]="'Ver el perfil de ' + tutor.nombreCompleto"
+              >
+                <mat-icon
+                  fontSet="material-symbols-rounded"
+                  aria-hidden="true"
+                >
+                  chevron_right
+                </mat-icon>
+              </a>
+            } @else {
+              <a
+                mat-icon-button
+                routerLink="/perfiles/otro-estudiante"
+                [queryParams]="{ idEstudiante: tutor.idUsuario }"
+                [attr.aria-label]="'Ver el perfil de ' + tutor.nombreCompleto"
+              >
+                <mat-icon
+                  fontSet="material-symbols-rounded"
+                  aria-hidden="true"
+                >
+                  chevron_right
+                </mat-icon>
+              </a>
+            }
+          }
         </li>
       </ul>
     }

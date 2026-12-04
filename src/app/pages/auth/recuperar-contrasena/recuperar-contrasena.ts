@@ -23,6 +23,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { ErrorStateMatcher } from '@angular/material/core';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
+import { obtenerFlujoContrasena } from '../flujo-contrasena';
 
 @Component({
   selector: 'app-recuperar-contrasena',
@@ -49,9 +50,10 @@ export class RecuperarContrasena implements OnChanges {
 
   readonly enviando = signal(false);
   readonly errorEnvio = signal('');
+  readonly flujo = obtenerFlujoContrasena();
 
   readonly form = new FormGroup({
-    correo: new FormControl('', {
+    correo: new FormControl(this.flujo.correoPerfil, {
       nonNullable: true,
       validators: [
         Validators.required,
@@ -81,7 +83,7 @@ export class RecuperarContrasena implements OnChanges {
 
     this.errorEnvio.set('');
 
-    const correo = this.form.controls.correo.value
+    const correo = (this.flujo.correoPerfil || this.form.controls.correo.value)
       .trim()
       .toLowerCase();
 
@@ -108,7 +110,7 @@ export class RecuperarContrasena implements OnChanges {
         next: () => {
           void this.router.navigate(
             ['/auth/verificar-codigo'],
-            { queryParams: { correo } },
+            { queryParams: this.flujo.correoPerfil ? this.flujo.parametros : { correo } },
           );
         },
         error: (error: HttpErrorResponse) => {

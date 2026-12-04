@@ -200,6 +200,35 @@ async function instalarApi(context, s) {
       });
     }
     if (path === '/auth/me') return responder(s.usuario);
+    if (path === '/estudiantes/2/perfil') {
+      return responder({
+        ...s.usuarios[2],
+        universidad: 'UPC',
+        carrera: 'Ciencias de la Computación',
+        modalidadPreferida: 'Virtual',
+        metodoPreferido: 'Resolución de ejercicios',
+        temasInteres: [],
+        conocimientos: [],
+      });
+    }
+    if (path === '/tutores/1/perfil/datos' || path === '/tutores/1/perfil') {
+      return responder({
+        ...s.usuarios[1],
+        idTutor: 1,
+        universidad: 'UPC',
+        carrera: 'Ciencias de la Computación',
+        presentacion: 'Tutor de Cálculo',
+        metodoEnsenanza: 'Resolución de ejercicios',
+        promedioCalificacion: null,
+        totalResenas: 0,
+      });
+    }
+    if (
+      method === 'POST' &&
+      ['/auth/recuperar-contrasena', '/auth/verificar-codigo', '/auth/restablecer-contrasena'].includes(path)
+    ) {
+      return responder({ mensaje: 'Operación completada' });
+    }
     if (
       path === '/grupos/mis-grupos' ||
       path === '/grupos' ||

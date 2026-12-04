@@ -26,18 +26,16 @@
           queryParamsHandling="merge"
           >Editar sesión</a
         >
+        <button
+          mat-stroked-button
+          type="button"
+          class="danger-outline"
+          (click)="errorAccion.set(''); dialog.open(cancelarDialog, { width: '600px', maxWidth: 'calc(100vw - 32px)', data: sesionActual })"
+        >
+          Cancelar sesión
+        </button>
       }
     </div>
-    @if (puedeGestionar()) {
-      <button
-        mat-button
-        type="button"
-        class="text-action"
-        (click)="errorAccion.set(''); dialog.open(cancelarDialog, { width: '600px', maxWidth: 'calc(100vw - 32px)', data: sesionActual })"
-      >
-        Cancelar sesión
-      </button>
-    }
   </section>
 } @else if (vista === 'programar' || vista === 'editar') {
   <header class="page-heading">
@@ -244,11 +242,12 @@
             >Editar</a
           >
           <button
-            mat-button
+            mat-stroked-button
             type="button"
+            class="danger-outline"
             (click)="errorAccion.set(''); dialog.open(cancelarDialog, { width: '600px', maxWidth: 'calc(100vw - 32px)', data: sesionPrincipal })"
           >
-            Cancelar
+            Cancelar sesión
           </button>
         </div>
       }
@@ -282,7 +281,7 @@
       }
     </mat-dialog-content>
     <mat-dialog-actions>
-      <button mat-stroked-button type="button" mat-dialog-close [disabled]="guardando()">Cancelar</button>
+      <button mat-stroked-button type="button" mat-dialog-close [disabled]="guardando()">Conservar sesión</button>
       <button
         mat-flat-button
         type="button"
